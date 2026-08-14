@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokédex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --shell-red: #D0311B;
+    --shell-red-dark: #9E2313;
+    --shell-red-darker: #7A1A0C;
+    --screen-frame: #23262A;
+    --screen-bg: #E9F3E1;
+    --screen-bg-dim: #d7e6cd;
+    --ink: #1E2418;
+    --muted: #5B6B54;
+    --yellow: #FFCE00;
+    --lens-blue: #3FA0D8;
+    --lens-blue-dark: #1F5C86;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(circle at 20% 20%, #3a3f36 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, #2a2e26 0%, transparent 45%),
+      #1c1f1a;
+    font-family:'Space Mono', monospace;
+    padding: 32px 16px;
+  }
+
+  .eyebrow{
+    position:absolute;
+    top:24px;
+    left:50%;
+    transform:translateX(-50%);
+    font-family:'Press Start 2P', monospace;
+    font-size:10px;
+    letter-spacing:2px;
+    color:#8a9484;
+  }
+
+  .pokedex{
+    width: min(420px, 100%);
+    background: linear-gradient(160deg, var(--shell-red) 0%, var(--shell-red-dark) 100%);
+    border-radius: 22px 22px 34px 34px;
+    padding: 20px 20px 26px;
+    box-shadow:
+      0 0 0 3px var(--shell-red-darker),
+      0 24px 50px -12px rgba(0,0,0,0.7),
+      inset 0 2px 0 rgba(255,255,255,0.15);
+    position: relative;
+  }
+
+  .pokedex::before{
+    content:"";
+    position:absolute;
+    left:14px; right:14px; top:112px;
+    height:6px;
+    background: var(--shell-red-darker);
+    border-radius:3px;
+    opacity:.55;
+  }
+
+  .top-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:16px;
+  }
+
+  .lens{
+    width:46px; height:46px;
+    border-radius:50%;
+    background: radial-gradient(circle at 32% 28%, #eaf6ff 0%, var(--lens-blue) 38%, var(--lens-blue-dark) 100%);
+    box-shadow:
+      0 0 0 4px rgba(255,255,255,0.85),
+      0 0 0 7px var(--shell-red-darker),
+      0 0 18px 2px var(--lens-glow, var(--lens-blue));
+    transition: box-shadow .5s ease, background .5s ease;
+    flex-shrink:0;
+    animation: blink 4.5s ease-in-out infinite;
+  }
+
+  @keyframes blink{
+    0%, 92%, 100% { filter: brightness(1); }
+    95% { filter: brightness(1.6); }
+  }
+
+  .small-lights{
+    display:flex;
+    gap:7px;
+  }
+  .small-lights span{
+    width:10px; height:10px; border-radius:50%;
+    display:block;
+    box-shadow: 0 0 0 2px var(--shell-red-darker);
+  }
+  .small-lights span:nth-child(1){ background:#e63946; }
+  .small-lights span:nth-child(2){ background:#FFCE00; }
+  .small-lights span:nth-child(3){ background:#3FA046; }
+
+  .brand{
+    margin-left:auto;
+    font-family:'Press Start 2P', monospace;
+    font-size:11px;
+    color: rgba(255,255,255,0.85);
+    letter-spacing:1px;
+  }
+
+  .screen-frame{
+    background: var(--screen-frame);
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: inset 0 0 0 2px #000, inset 0 2px 10px rgba(0,0,0,0.6);
+  }
+
+  .screen{
+    position:relative;
+    background: var(--screen-bg);
+    border-radius: 6px;
+    min-height: 320px;
+    padding: 18px 16px 16px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .screen::after{
+    content:"";
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0.05) 0px,
+      rgba(0,0,0,0.05) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events:none;
+  }
+
+  .screen-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color: var(--muted);
+    letter-spacing:1px;
+    margin-bottom:6px;
+  }
+
+  .stage{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    min-height:200px;
+  }
+
+  .sprite-wrap{
+    width:132px; height:132px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: var(--screen-bg-dim);
+    border-radius:50%;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.08);
+    margin-bottom:10px;
+  }
+  .sprite-wrap img{
+    width:104px; height:104px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 6px 6px rgba(0,0,0,0.25));
+  }
+
+  .name-row{
+    font-family:'VT323', monospace;
+    font-size: 34px;
+    line-height:1;
+    color: var(--ink);
+    letter-spacing:1px;
+  }
+  .dex-id{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color: var(--muted);
+    margin-bottom:2px;
+  }
+
+  .types{
+    display:flex;
+    gap:6px;
+    margin-top:8px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .type-badge{
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    color:#fff;
+    padding:3px 10px;
+    border-radius:999px;
+    background: var(--muted);
+  }
+
+  .stats{
+    width:100%;
+    margin-top:14px;
+    padding-top:12px;
+    border-top: 1px dashed rgba(30,36,24,0.25);
+    font-family:'VT323', monospace;
+    font-size:19px;
+    color: var(--ink);
+  }
+  .stat-line{
+    display:flex;
+    justify-content:space-between;
+    padding:2px 2px;
+  }
+  .stat-line span:first-child{ color: var(--muted); }
+  .abilities{
+    margin-top:6px;
+    font-size:16px;
+    color: var(--ink);
+  }
+
+  .placeholder, .error-msg{
+    font-family:'VT323', monospace;
+    font-size:20px;
+    color: var(--muted);
+    text-align:center;
+    line-height:1.5;
+  }
+  .error-msg{ color:#8a2d1e; }
+
+  .loading-dots::after{
+    content:'';
+    display:inline-block;
+    width:1ch;
+    animation: dots 1.2s steps(4,end) infinite;
+  }
+  @keyframes dots{
+    0%{content:'';} 25%{content:'.';} 50%{content:'..';} 75%{content:'...';}
+  }
+
+  .controls{
+    margin-top:18px;
+    display:flex;
+    gap:8px;
+  }
+
+  .controls input{
+    flex:1;
+    font-family:'Space Mono', monospace;
+    font-size:14px;
+    padding:12px 14px;
+    border-radius:8px;
+    border: none;
+    background: #12140f;
+    color: #cfe8bd;
+    box-shadow: inset 0 0 0 2px #000;
+  }
+  .controls input::placeholder{ color:#6d7a63; }
+  .controls input:focus-visible{
+    outline: 2px solid var(--yellow);
+    outline-offset:2px;
+  }
+
+  .controls button{
+    font-family:'Press Start 2P', monospace;
+    font-size:11px;
+    color: var(--shell-red-darker);
+    background: var(--yellow);
+    border:none;
+    border-radius:8px;
+    padding:0 16px;
+    cursor:pointer;
+    box-shadow: 0 3px 0 #b38700;
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .controls button:hover{ filter:brightness(1.05); }
+  .controls button:active{
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #b38700;
+  }
+  .controls button:focus-visible{
+    outline: 2px solid #fff;
+    outline-offset:2px;
+  }
+
+  .hint{
+    margin-top:10px;
+    font-size:11px;
+    color: rgba(255,255,255,0.55);
+    text-align:center;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .lens{ animation:none; }
+    .controls button{ transition:none; }
+  }
+
+  .type-badge[data-type="normal"]{ background:#A0A29F; }
+  .type-badge[data-type="fire"]{ background:#E4693B; }
+  .type-badge[data-type="water"]{ background:#4F91D8; }
+  .type-badge[data-type="electric"]{ background:#E0B325; }
+  .type-badge[data-type="grass"]{ background:#5FA13F; }
+  .type-badge[data-type="ice"]{ background:#6FCBCB; }
+  .type-badge[data-type="fighting"]{ background:#B44239; }
+  .type-badge[data-type="poison"]{ background:#8E4590; }
+  .type-badge[data-type="ground"]{ background:#C79049; }
+  .type-badge[data-type="flying"]{ background:#8fa4e0; }
+  .type-badge[data-type="psychic"]{ background:#DA5387; }
+  .type-badge[data-type="bug"]{ background:#8BA02A; }
+  .type-badge[data-type="rock"]{ background:#AC9741; }
+  .type-badge[data-type="ghost"]{ background:#61548D; }
+  .type-badge[data-type="dragon"]{ background:#6A3FE0; }
+  .type-badge[data-type="dark"]{ background:#5B5147; }
+  .type-badge[data-type="steel"]{ background:#8E97A6; }
+  .type-badge[data-type="fairy"]{ background:#D98BC0; }
+</style>
+</head>
+<body>
+
+<div class="eyebrow">CONSOLA POKÉDEX &mdash; PROYECTO ESCOLAR</div>
+
+<div class="pokedex">
+  <div class="top-row">
+    <div class="lens" id="lens"></div>
+    <div class="small-lights"><span></span><span></span><span></span></div>
+    <div class="brand">POKÉDEX</div>
+  </div>
+
+  <div class="screen-frame">
+    <div class="screen">
+      <div class="screen-header">
+        <span id="statusLabel">EN ESPERA</span>
+        <span>N°<span id="counter">000</span></span>
+      </div>
+
+      <div class="stage" id="stage">
+        <p class="placeholder">Buscá un Pokémon por nombre o número<br>para ver su ficha acá.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="ej: pikachu, 25, charizard..."
+      aria-label="Nombre o número del Pokémon"
+    >
+    <button id="searchBtn" type="button">BUSCAR</button>
+  </div>
+  <p class="hint">Datos en vivo desde pokeapi.co</p>
+</div>
+
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const input = document.getElementById('searchInput');
+  const btn = document.getElementById('searchBtn');
+  const lens = document.getElementById('lens');
+  const statusLabel = document.getElementById('statusLabel');
+  const counter = document.getElementById('counter');
+
+  const TYPE_GLOW = {
+    normal:'#A0A29F', fire:'#E4693B', water:'#4F91D8', electric:'#E0B325',
+    grass:'#5FA13F', ice:'#6FCBCB', fighting:'#B44239', poison:'#8E4590',
+    ground:'#C79049', flying:'#8fa4e0', psychic:'#DA5387', bug:'#8BA02A',
+    rock:'#AC9741', ghost:'#61548D', dragon:'#6A3FE0', dark:'#5B5147',
+    steel:'#8E97A6', fairy:'#D98BC0'
+  };
+
+  function setLensGlow(color){
+    lens.style.setProperty('--lens-glow', color || '#3FA0D8');
+  }
+
+  function showPlaceholder(){
+    stage.innerHTML = '<p class="placeholder">Buscá un Pokémon por nombre o número<br>para ver su ficha acá.</p>';
+    statusLabel.textContent = 'EN ESPERA';
+    counter.textContent = '000';
+    setLensGlow(null);
+  }
+
+  function showLoading(){
+    stage.innerHTML = '<p class="placeholder loading-dots">Consultando la PokéAPI</p>';
+    statusLabel.textContent = 'BUSCANDO';
+  }
+
+  function showError(mensaje){
+    stage.innerHTML = '<p class="error-msg">⚠ ' + mensaje + '</p>';
+    statusLabel.textContent = 'ERROR';
+    setLensGlow('#8a2d1e');
+  }
+
+  function showPokemon(datos){
+    const nombre = datos.name.charAt(0).toUpperCase() + datos.name.slice(1);
+    const idStr = String(datos.id).padStart(3, '0');
+    const alturaM = (datos.height / 10).toFixed(1);
+    const pesoKg = (datos.weight / 10).toFixed(1);
+    const sprite = datos.sprites?.other?.['official-artwork']?.front_default
+                   || datos.sprites?.front_default
+                   || '';
+    const tipos = datos.types.map(t => t.type.name);
+    const habilidades = datos.abilities.map(a => a.ability.name).join(', ');
+
+    const tipoPrincipal = tipos[0];
+    setLensGlow(TYPE_GLOW[tipoPrincipal]);
+
+    const badges = tipos.map(t =>
+      '<span class="type-badge" data-type="' + t + '">' + t + '</span>'
+    ).join('');
+
+    stage.innerHTML = `
+      <div class="sprite-wrap">
+        <img src="${sprite}" alt="Sprite de ${nombre}">
+      </div>
+      <div class="dex-id">N&deg; ${idStr}</div>
+      <div class="name-row">${nombre}</div>
+      <div class="types">${badges}</div>
+      <div class="stats">
+        <div class="stat-line"><span>Altura</span><span>${alturaM} m</span></div>
+        <div class="stat-line"><span>Peso</span><span>${pesoKg} kg</span></div>
+        <div class="abilities">Habilidades: ${habilidades}</div>
+      </div>
+    `;
+
+    statusLabel.textContent = 'ENCONTRADO';
+    counter.textContent = idStr;
+  }
+
+  async function buscarPokemon(){
+    const consulta = input.value.trim().toLowerCase();
+
+    if(!consulta){
+      showError('Escribí un nombre o número de Pokémon primero.');
+      return;
+    }
+
+    showLoading();
+
+    try{
+      const respuesta = await fetch('https://pokeapi.co/api/v2/pokemon/' + encodeURIComponent(consulta));
+
+      if(respuesta.status === 404){
+        showError('No existe ningún Pokémon llamado o número "' + consulta + '".');
+        return;
+      }
+      if(!respuesta.ok){
+        showError('La PokéAPI respondió con un error. Probá de nuevo en un momento.');
+        return;
+      }
+
+      const datos = await respuesta.json();
+      showPokemon(datos);
+
+    }catch(err){
+      showError('No se pudo conectar con la PokéAPI. Revisá tu conexión a internet.');
+    }
+  }
+
+  btn.addEventListener('click', buscarPokemon);
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter') buscarPokemon();
+  });
+
+  showPlaceholder();
+})();
+</script>
+
+</body>
+</html>
