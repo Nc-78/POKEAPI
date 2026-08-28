@@ -86,7 +86,12 @@ class PokeAPIClient:
             ) from error
 
         except requests.exceptions.HTTPError as error:
-            if respuesta.status_code == 404:
+            # Usamos error.response (que trae el propio objeto de la
+            # excepción) en vez de la variable 'respuesta' de más
+            # arriba. Es más prolijo: el editor ya no marca a
+            # 'respuesta' como "posiblemente sin asignar", porque acá
+            # dependemos únicamente de lo que trae el error.
+            if error.response is not None and error.response.status_code == 404:
                 logging.warning(f"Pokémon no encontrado: '{identificador}'")
                 raise PokeAPIConnectionError(
                     f"No existe ningún Pokémon llamado o con id "
